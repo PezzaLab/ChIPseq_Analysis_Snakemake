@@ -56,7 +56,7 @@ set-threads:
 set-resources:
     align_fastq:
       mem_mb: "22500 + (attempt-1) * 10000"
-      runtime: "max(int(((input.size_mb - 1900) / 50) * attempt), 150)"
+      runtime: "5700"  # minutes = 3 days 23 hours, just under the cluster's 4-day default
     call_peaks_macs2:
       mem_mb: "7000 * attempt"
     clip_1bp:
@@ -79,7 +79,6 @@ set-resources:
       mem_mb: "1000 * attempt"
     generate_checksums:
       mem_mb: "2000 * attempt"
-      runtime: "60"
     get_strand_sep_bams:
       mem_mb: "500 * attempt"
     index:
