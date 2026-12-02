@@ -247,6 +247,7 @@ sample_table = pd.DataFrame(
      "peak_ctrl_file_alias": peak_ctrl_file_aliases,
      "dros_spike_in": dros,
      "get_single_strand": "True",
+     "backup_single_strand_bw": "True",
      "Clip_reads_to_1bp_on_5_prime": "False",
      "top5000_HS_heatmap": "True",
      "Size_DNA_top_5000_HS": "False",

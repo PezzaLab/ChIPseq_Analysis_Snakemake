@@ -23,16 +23,24 @@ def expand_sample_table(raw_df):
     - 'merge_with' uses ';' as delimiter between genomes to allow space-separated
       BAM/sample lists for each genome.
     - Safe boolean conversion for 'True'/'False'/'T'/'F'/'1'/'0'.
+    - Optional column 'backup_single_strand_bw': when absent, every sample
+      gets 'True' (single-strand BigWigs are backed up to Dropbox, as before).
     - Assigns unique index 'f"{sample_name}.{reference_genome}"'.
     """
     import numpy as np
     expanded_rows = []
 
-    sample_intrinsic_cols = {"sample_name", "fastq1", "fastq2", "library_technology", "PE"}
+    if "backup_single_strand_bw" not in raw_df.columns:
+        raw_df = raw_df.assign(backup_single_strand_bw="True")
+
+    sample_intrinsic_cols = {
+        "sample_name", "fastq1", "fastq2", "library_technology", "PE",
+        "backup_single_strand_bw"
+    }
     boolean_cols = {
         "PE", "dros_spike_in", "get_single_strand",
         "Clip_reads_to_1bp_on_5_prime", "top5000_HS_heatmap",
-        "Size_DNA_top_5000_HS", "B6xCAST"
+        "Size_DNA_top_5000_HS", "B6xCAST", "backup_single_strand_bw"
     }
     bool_map = {
         "true": True, "t": True, "1": True,
@@ -173,7 +181,8 @@ def check_sample_table_format(samples_table):
     # Check that all columns with false-true are actually boolean
     cols_to_check = [
         "PE", "dros_spike_in", "get_single_strand",
-        "Clip_reads_to_1bp_on_5_prime", "top5000_HS_heatmap"
+        "Clip_reads_to_1bp_on_5_prime", "top5000_HS_heatmap",
+        "backup_single_strand_bw"
     ]
     booleans_check = [
         col for col in cols_to_check

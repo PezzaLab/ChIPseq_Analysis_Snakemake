@@ -17,6 +17,11 @@
 # Slurm batch script to transfer library deliverables and BigWigs to Dropbox
 # via rclone.
 #
+# Not copied (all can be recreated on the HPC): BAMs, FASTQs, deepTools
+# matrices, heatmap PNGs, benchmarks/, and the single-strand BigWigs of
+# samples with backup_single_strand_bw = False in samples.csv (rules read
+# from Config/rclone_skip_single_strand_bigwigs.txt, written by the pipeline).
+#
 # Defaults:
 #   Source:      Current directory ($PWD)
 #   Destination: dropboxOMRF:Bioinformatics/Libraries/<library_name>
@@ -188,13 +193,27 @@ rclone copy ${DRY_RUN_FLAG} "${SRC_DIR}" "${DEST_REMOTE}" \
     --filter '- *.homer_anotated.tsv' \
     --filter '- *.gappedPeak' \
     --filter '- Intersect_HSs_plus_minus_2000_bp/' \
+    --filter '- Heatmaps/**' \
+    --filter '- /benchmarks/**' \
     --filter '+ **blacklist**' \
     --filter '- Peaks/**'
 
-# 2) Backup BigWig coverage files
+# 2) Backup BigWig coverage files, except the single-strand BigWigs of
+#    samples with backup_single_strand_bw = False
+SINGLE_STRAND_BW_RULES_FILE="${SRC_DIR}/Config/rclone_skip_single_strand_bigwigs.txt"
+SKIP_SINGLE_STRAND_BW_FILTERS=()
+if [[ -f "$SINGLE_STRAND_BW_RULES_FILE" ]]; then
+    while IFS= read -r rclone_rule || [[ -n "$rclone_rule" ]]; do
+        [[ -z "$rclone_rule" ]] && continue
+        SKIP_SINGLE_STRAND_BW_FILTERS+=(--filter "$rclone_rule")
+    done < "$SINGLE_STRAND_BW_RULES_FILE"
+fi
 echo ">>> [2/2] Backing up BigWig (*.bw) files..."
+echo "    Single-strand BigWigs skipped for $(( ${#SKIP_SINGLE_STRAND_BW_FILTERS[@]} / 2 )) sample(s)"
 rclone copy ${DRY_RUN_FLAG} "${SRC_DIR}" "${DEST_REMOTE}" \
-    --include '*.bw' \
+    ${SKIP_SINGLE_STRAND_BW_FILTERS[@]+"${SKIP_SINGLE_STRAND_BW_FILTERS[@]}"} \
+    --filter '+ *.bw' \
+    --filter '- *' \
     --stats 1m
 
 echo "================================================================================"

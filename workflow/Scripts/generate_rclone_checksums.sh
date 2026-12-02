@@ -47,6 +47,17 @@ fi
 TMP_OUT="$(mktemp "${OUTPUT_DIR}/checksums.tmp.XXXXXX")"
 printf "relative_path\thash\tsize_bytes\tmodified_date\n" > "$TMP_OUT"
 
+# rclone filter rules for single-strand BigWigs kept off Dropbox (written by
+# the pipeline from the backup_single_strand_bw column of samples.csv)
+SINGLE_STRAND_BW_RULES_FILE="${TARGET_DIR}/Config/rclone_skip_single_strand_bigwigs.txt"
+SKIP_SINGLE_STRAND_BW_FILTERS=()
+if [[ -f "$SINGLE_STRAND_BW_RULES_FILE" ]]; then
+    while IFS= read -r rclone_rule || [[ -n "$rclone_rule" ]]; do
+        [[ -z "$rclone_rule" ]] && continue
+        SKIP_SINGLE_STRAND_BW_FILTERS+=(--filter "$rclone_rule")
+    done < "$SINGLE_STRAND_BW_RULES_FILE"
+fi
+
 echo "Generating checksums for exported deliverables under Results/..."
 
 # Collect and hash deliverables strictly under Results/:
@@ -73,14 +84,18 @@ echo "Generating checksums for exported deliverables under Results/..."
         --filter '- *.homer_anotated.tsv' \
         --filter '- *.gappedPeak' \
         --filter '- Intersect_HSs_plus_minus_2000_bp/' \
+        --filter '- Heatmaps/**' \
         --filter '+ Results/**blacklist**' \
         --filter '- Peaks/**' \
         --filter '- *checksums*' \
         --filter '+ Results/**' \
         --filter '- *'
 
-    # Set 2: All BigWig coverage files under Results/
+    # Set 2: All BigWig coverage files under Results/, except the single-strand
+    # BigWigs of samples with backup_single_strand_bw = False (same rules as
+    # backup_rclone.slurm)
     rclone lsf "$TARGET_DIR" -R --files-only --format "phst" --hash md5 --separator $'\t' \
+        ${SKIP_SINGLE_STRAND_BW_FILTERS[@]+"${SKIP_SINGLE_STRAND_BW_FILTERS[@]}"} \
         --filter '+ Results/**.bw' \
         --filter '- *'
 ) | sort -t$'\t' -u -k1,1 >> "$TMP_OUT"

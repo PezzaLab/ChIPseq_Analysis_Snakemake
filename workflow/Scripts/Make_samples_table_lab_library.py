@@ -135,6 +135,7 @@ def build_sample_table(fastqs: list[str], paired: bool, tech: str, config_path: 
         "peak_ctrl_file_alias": ctrl_alias,
         "dros_spike_in": ["True" if re.search("_dros|CyR", n) else "False" for n in names],
         "get_single_strand": "True",
+        "backup_single_strand_bw": "True",
         "Clip_reads_to_1bp_on_5_prime": "False",
         "top5000_HS_heatmap": "True",
         "Size_DNA_top_5000_HS": "False",

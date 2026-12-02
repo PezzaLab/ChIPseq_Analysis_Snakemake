@@ -63,6 +63,23 @@ else:
 samples_table_2 = sfxs.generate_samples_table_2(samples_table, config)
 samples_table_2.to_csv("Config/samples_table_processed.csv", index=False)
 
+# rclone filter rules that keep the single-strand BigWigs of samples with
+# backup_single_strand_bw = False off Dropbox. Read by
+# workflow/Scripts/backup_rclone.slurm and generate_rclone_checksums.sh.
+# The BigWigs are still created (hotspot profiles need them).
+# Sample names cannot contain '.', so "<sample_name>.*" only matches that
+# sample's files (any genome, full-length or clipped, CPM or Drosophila-normalized).
+samples_without_single_strand_bigwig_backup = sorted(
+    samples_table.loc[
+        ~samples_table["backup_single_strand_bw"], "sample_name"
+    ].unique()
+)
+with open("Config/rclone_skip_single_strand_bigwigs.txt", "w") as rclone_rules_file:
+    for sample_name in samples_without_single_strand_bigwig_backup:
+        rclone_rules_file.write(
+            f"- /Results/*/Bigwigs/Coverage/Single_strand/**/{sample_name}.*\n"
+        )
+
 ############################################
 #####   Add variables to smkf module   #####
 ############################################

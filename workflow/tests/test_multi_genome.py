@@ -121,6 +121,47 @@ ErrSamp,R1.fq.gz,R2.fq.gz,True,regular,"mm10;mm39","ctrl1;ctrl2;ctrl3",False,Tru
         print("PASS: test_mismatched_value_count_raises_error")
 
 
+def test_backup_single_strand_bw_column():
+    """Test the optional 'backup_single_strand_bw' column: absent -> True for
+    every sample; given -> parsed per sample; different values across the
+    genomes of one sample -> error."""
+    header = ("sample_name,fastq1,fastq2,PE,library_technology,reference_genome,"
+              "peak_ctrl_file_alias,dros_spike_in,get_single_strand,"
+              "Clip_reads_to_1bp_on_5_prime,top5000_HS_heatmap,"
+              "Size_DNA_top_5000_HS,merge_with,B6xCAST")
+
+    # Column absent: every sample keeps its single-strand BigWigs on Dropbox
+    csv_without_column = header + """
+SampleA,R1.fq.gz,R2.fq.gz,True,regular,"mm10;mm39",no_input,False,True,False,True,False,-,False
+"""
+    expanded = smkf.expand_sample_table(
+        pd.read_csv(io.StringIO(csv_without_column), dtype=str))
+    assert expanded["backup_single_strand_bw"].tolist() == [True, True]
+
+    # Column given: CUT&RUN sample set to False
+    csv_with_column = header + """,backup_single_strand_bw
+SSDS_sample,R1.fq.gz,R2.fq.gz,True,adaptase,mm10,no_input,False,True,False,True,False,-,False,True
+CUTnRUN_sample,R1.fq.gz,R2.fq.gz,True,regular,mm10,no_input,False,True,False,True,False,-,False,False
+"""
+    expanded = smkf.expand_sample_table(
+        pd.read_csv(io.StringIO(csv_with_column), dtype=str))
+    assert expanded.loc["SSDS_sample.mm10", "backup_single_strand_bw"] == True
+    assert expanded.loc["CUTnRUN_sample.mm10", "backup_single_strand_bw"] == False
+    assert expanded["backup_single_strand_bw"].dtype == bool
+
+    # Different values for the genomes of one sample are rejected
+    csv_conflicting = header + """,backup_single_strand_bw
+SampleC,R1.fq.gz,R2.fq.gz,True,regular,"mm10;mm39",no_input,False,True,False,True,False,-,False,"True;False"
+"""
+    try:
+        smkf.expand_sample_table(
+            pd.read_csv(io.StringIO(csv_conflicting), dtype=str))
+        assert False, "Should have exited on conflicting values across genomes"
+    except SystemExit as e:
+        assert "backup_single_strand_bw" in str(e)
+    print("PASS: test_backup_single_strand_bw_column")
+
+
 def test_generate_samples_table_2_multi_genome():
     """Test suffixes.generate_samples_table_2 with multi-genome expanded table."""
     config_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../Config/config.yaml"))
@@ -228,6 +269,7 @@ if __name__ == "__main__":
     test_multi_genome_explicit_values()
     test_comma_and_semicolon_delimiters()
     test_mismatched_value_count_raises_error()
+    test_backup_single_strand_bw_column()
     test_generate_samples_table_2_multi_genome()
     test_adaptase_multi_genome()
     print("\nALL UNIT TESTS PASSED SUCCESSFULLY!")

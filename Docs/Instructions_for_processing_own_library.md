@@ -25,6 +25,10 @@ python /Volumes/Pezza/hpc-nobackup/Agustin/test_folder/ChIPseq_Analysis_Snakemak
 - **get_single_strand**: Boolean (`True` or `False`)
 	Answers the question: 'should single strand profiles (bam, biwigs and plots) be created?'.  
 	**NOTE:** samples with no ss profiles won't have heatmaps or aggregate profiles on any hotspot list other than top-5000 hotspots.  
+- **backup_single_strand_bw**: Boolean (`True` or `False`, optional; `True` when the column is absent)
+	Answers the question: 'should the single strand BigWigs be copied to Dropbox by `backup_rclone.slurm`?'.  
+	Set to `False` for CUT&RUN samples: their single strand BigWigs are still created (hotspot aggregate profiles need them) but stay on the HPC only.  
+	Must be the same for every reference genome of a sample. An empty cell counts as `False`.  
 - **Clip_reads_to_1bp_on_5_prime**: Boolean (`True` or `False`)
 	Answers the question: 'should read be clipped on their 5' end to get 1 bp-long reads?'.  
 	This is necessary for techniques such as [S1-seq](http://www.genesdev.org/cgi/doi/10.1101/gad.336032.119) or [END-seq](https://doi.org/10.1038/s41467-020-14654-w).  
