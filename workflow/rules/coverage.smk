@@ -95,6 +95,12 @@ rule dros_normalization:
             exit 1
         fi
 
+        if [ "$(printf '%s\\n' "$scaleFactor" | wc -l)" -ne 1 ]; then
+            echo "More than one scale factor found for this sample in {input.report}:"
+            echo "$scaleFactor"
+            exit 1
+        fi
+
         echo -e "scaleFactor = $scaleFactor \\n"
         echo "Sample will be scaled down with a scale factor of $scaleFactor"
 
@@ -103,5 +109,5 @@ rule dros_normalization:
          --smoothLength {wildcards.smooth_size} \\
          --extendReads {wildcards.extension_size} \\
          -o {output} \\
-         --scaleFactor $scaleFactor) > {log} 2>&1
+         --scaleFactor "$scaleFactor") > {log} 2>&1
         """

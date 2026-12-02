@@ -741,11 +741,14 @@ def dros_normalization_report_input(w):
     -------
     List
         Paths to outputs of samtools_flagstat of samples to be normalized using
-        drosophila'.
+        drosophila', each path listed once. samples_table_2 has one row per
+        sample and reference genome, but every genome row of a sample points
+        to the same drosophila flagstat file, so duplicates are dropped to keep
+        one report row per sample.
     """
     return samples_table_2.loc[
     samples_table_2["dros_spike_in"], "processed_flagstat_dros"
-    ].tolist()
+    ].drop_duplicates().tolist()
 
 
 def filter_bam_params(w):
