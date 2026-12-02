@@ -1188,8 +1188,8 @@ def multiqc_input(w):
     -------
     List
         List containing file paths for FASTQ_reports, crosscorrlelation,
-        insert_size_picard, picard_library_complexity, samstats and flagstat
-        output files.
+        insert_size_picard, picard MarkDuplicates metrics (dedup_bam),
+        samstats and flagstat output files.
     """
     df = samples_table_no_merged_samples.loc[
         samples_table_no_merged_samples["reference_genome"] == w.genomes_not_fused
@@ -1208,10 +1208,19 @@ def multiqc_input(w):
         for nme, pe in zip(df['sample_name'], df['PE']) if pe
     ]  # insert size only applies for PE samples
 
-    library_complexity = [
+    # Duplication metrics written by picard MarkDuplicates (rule dedup_bam).
+    # The file name carries the final genome ("mm39" or "mm39_f_d6.mm39"),
+    # which is taken from samples_table_2.
+    final_genomes = samples_table_2.loc[
+        (samples_table_2["reference_genome"] == w.genomes_not_fused)
+        & samples_table_2["sample_name"].isin(df["sample_name"])
+    ]
+    mark_duplicates = [
         f"Results/{w.genomes_not_fused}/Qctrl/{nme}/Raw_bam/{nme}."
-        "picard_library_complexity.tab"
-        for nme in df['sample_name']
+        f"{final_genome}.markDup_raw.txt"
+        for nme, final_genome in zip(
+            final_genomes['sample_name'], final_genomes['final_genome']
+        )
     ]
 
     samstat = [
@@ -1226,7 +1235,7 @@ def multiqc_input(w):
         for nme in df['sample_name']
     ]
 
-    res = (fastp + insert_size + library_complexity + samstat + flagstat)
+    res = (fastp + insert_size + mark_duplicates + samstat + flagstat)
     return res
 
 

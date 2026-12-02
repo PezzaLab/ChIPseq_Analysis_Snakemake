@@ -62,26 +62,6 @@ rule insert_size_picard:
           VERBOSITY=INFO > {log} 2>&1
         """
 
-rule library_complexity_picard:
-    input:
-        lambda w: smkf.get_raw_bam(w.sample, w.genomes_not_fused),
-    output:
-        "Results/{genomes_not_fused}/Qctrl/{sample}/Raw_bam/"
-        "{sample}.picard_library_complexity.tab",
-    log:
-        "logs/library_complexity_picard/{genomes_not_fused}/{sample}.log",
-    threads: 2
-    envmodules:
-        config["picard"],
-    benchmark:
-        "benchmarks/library_complexity_picard/{genomes_not_fused}/"
-        "{sample}.tsv",
-    shell:
-        """
-        picard EstimateLibraryComplexity I={input} O={output} \\
-          VALIDATION_STRINGENCY=LENIENT VERBOSITY=INFO > {log} 2>&1
-        """
-
 rule FRIP:
     input:
         unpack(smkf.FRIP_input),

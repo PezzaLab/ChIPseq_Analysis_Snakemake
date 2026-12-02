@@ -1,7 +1,7 @@
 # Clean samples names
 fn_clean_exts: # This removes the pattern and everyhing to the right
-  - ".picard_library_complexity.tab"
   - ".mm10"
+  - ".mm39"
   - ".hg38"
   - ".hg19"
   - ".crosscorrelation"

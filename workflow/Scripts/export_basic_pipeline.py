@@ -98,7 +98,7 @@ This is a self-contained, reproducible Snakemake workflow for standard ChIP-seq 
 - Alignment & Sorting (`bwa mem`, `samtools`)
 - Duplicate marking & MAPQ filtering (`picard`, `sambamba`, `samtools`)
 - Host vs Drosophila spike-in genome read separation
-- Library complexity & insert size metrics (`picard`)
+- Duplication / library complexity (from MarkDuplicates) & insert size metrics (`picard`)
 - Unstranded BigWig generation (CPM-normalized and Drosophila spike-in normalized)
 - Peak calling with controls (`macs2 callpeak` broad and narrow)
 - Blacklist filtering (`bedtools intersect`)

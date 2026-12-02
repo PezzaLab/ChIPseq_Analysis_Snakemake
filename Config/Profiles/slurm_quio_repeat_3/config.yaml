@@ -37,7 +37,6 @@ set-threads:
   - index=2
   - insert_size_picard=2
   - intersect_peaks_HSs_list=1
-  - library_complexity_picard=2
   - markdown_report_aggregate_profiles=1
   - merge_bams=2
   - merge_watson_or_crick=2
@@ -85,8 +84,6 @@ set-resources:
       mem_mb: "350 * attempt"
     insert_size_picard:
       mem_mb: "600 * attempt"
-    library_complexity_picard:
-      mem_mb: "int(input.size_mb * 0.5 + 4500 + (attempt - 1) * 2000)"
     merge_bams:
       mem_mb: "400 * attempt"
     merge_watson_or_crick:

@@ -13,8 +13,8 @@ Pipeline has the capability of generating the following files:
   * FRIP (fraction of reads in peaks)
   * General metrics calculated by `samtools stats` and `samtools flagstat`
   * Insert size calculated by `picard CollectInsertSizeMetrics`
-  * Library complexity calculated by `picard EstimateLibraryComplexity`
-  * Reads duplication status calculated by `picard MarkDuplicates`
+  * Reads duplication status, library complexity (estimated library size) and
+    duplicate-set histogram calculated by `picard MarkDuplicates`
 - Quality control report produced by `multiQC`
 - Narrow and broad peaks (MACS2)
 - Above mentioned peaks filtered by black(+grey) list
