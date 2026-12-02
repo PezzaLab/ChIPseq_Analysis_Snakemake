@@ -18,7 +18,8 @@
 # via rclone.
 #
 # Not copied (all can be recreated on the HPC): BAMs, FASTQs, deepTools
-# matrices, heatmap PNGs, benchmarks/, and the single-strand BigWigs of
+# matrices, heatmap PNGs, benchmarks/, DAG SVGs in the library folder
+# (rulegraph.svg, *_dag.svg, ...), and the single-strand BigWigs of
 # samples with backup_single_strand_bw = False in samples.csv (rules read
 # from Config/rclone_skip_single_strand_bigwigs.txt, written by the pipeline).
 #
@@ -195,6 +196,7 @@ rclone copy ${DRY_RUN_FLAG} "${SRC_DIR}" "${DEST_REMOTE}" \
     --filter '- Intersect_HSs_plus_minus_2000_bp/' \
     --filter '- Heatmaps/**' \
     --filter '- /benchmarks/**' \
+    --filter '- /*.svg' \
     --filter '+ **blacklist**' \
     --filter '- Peaks/**'
 
