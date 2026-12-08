@@ -493,18 +493,19 @@ def align_fastq_input(w):
     lib_tech = sample_rows['library_technology'].iloc[0]
     is_pe = sample_rows['PE'].iloc[0]
 
-    seq_tech = ""
+    # Adaptase libraries: only read 2 carries the Adaptase tail, so only
+    # read 2 goes through rule trim_adaptase. Read 1 (PE or SE) is used as
+    # it comes out of fastp.
+    seq_tech_r2 = ""
     if lib_tech == "adaptase":
-        seq_tech = ".adaptase_trimmed"
+        seq_tech_r2 = ".adaptase_trimmed"
 
     if is_pe:
-        fq1 = (f"Results/{w.sample}.adap_trimmed{seq_tech}.R1."
-               "PE.fq.gz")
-        fq2 = (f"Results/{w.sample}.adap_trimmed{seq_tech}.R2."
+        fq1 = f"Results/{w.sample}.adap_trimmed.R1.PE.fq.gz"
+        fq2 = (f"Results/{w.sample}.adap_trimmed{seq_tech_r2}.R2."
                "PE.fq.gz")
     else:
-        fq1 = (f"Results/{w.sample}.adap_trimmed{seq_tech}.R1."
-               "SE.fq.gz")
+        fq1 = f"Results/{w.sample}.adap_trimmed.R1.SE.fq.gz"
         fq2 = []
 
     input_ |= {"fq1": fq1, "fq2": fq2}

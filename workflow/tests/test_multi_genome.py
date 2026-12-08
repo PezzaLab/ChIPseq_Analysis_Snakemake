@@ -237,7 +237,8 @@ ConfSamp,R1.fq.gz,R2.fq.gz,True,"adaptase;regular","mm10;mm39",no_input,False,Tr
     except SystemExit as e:
         assert "sample-intrinsic column 'library_technology' has conflicting values" in str(e)
 
-    # Test align_fastq_input returns .adaptase_trimmed FASTQ paths
+    # Test align_fastq_input returns the .adaptase_trimmed FASTQ path for
+    # read 2 only; read 1 is not trimmed for the Adaptase tail
     class MockWildcards:
         sample = "AdaptaseSamp"
         genomes_all = "mm10"
@@ -257,8 +258,23 @@ ConfSamp,R1.fq.gz,R2.fq.gz,True,"adaptase;regular","mm10;mm39",no_input,False,Tr
         smkf.config['genomes']['mm10'] = tmpdir
 
         inp = smkf.align_fastq_input(MockWildcards())
-        assert "AdaptaseSamp.adap_trimmed.adaptase_trimmed.R1.PE.fq.gz" in inp["fq1"]
-        assert "AdaptaseSamp.adap_trimmed.adaptase_trimmed.R2.PE.fq.gz" in inp["fq2"]
+        assert inp["fq1"] == "Results/AdaptaseSamp.adap_trimmed.R1.PE.fq.gz"
+        assert inp["fq2"] == "Results/AdaptaseSamp.adap_trimmed.adaptase_trimmed.R2.PE.fq.gz"
+
+        # Single-end adaptase sample: no read 2, so no Adaptase trimming
+        se_csv = """sample_name,fastq1,fastq2,PE,library_technology,reference_genome,peak_ctrl_file_alias,dros_spike_in,get_single_strand,Clip_reads_to_1bp_on_5_prime,top5000_HS_heatmap,Size_DNA_top_5000_HS,merge_with,B6xCAST
+AdaptaseSE,R1.fq.gz,-,False,adaptase,mm10,no_input,False,True,False,True,False,-,False
+"""
+        smkf.samples_table = smkf.expand_sample_table(
+            pd.read_csv(io.StringIO(se_csv), dtype=str))
+
+        class MockWildcardsSE:
+            sample = "AdaptaseSE"
+            genomes_all = "mm10"
+
+        inp_se = smkf.align_fastq_input(MockWildcardsSE())
+        assert inp_se["fq1"] == "Results/AdaptaseSE.adap_trimmed.R1.SE.fq.gz"
+        assert inp_se["fq2"] == []
 
     print("PASS: test_adaptase_multi_genome")
 

@@ -14,7 +14,7 @@ python /Volumes/Pezza/hpc-nobackup/Agustin/test_folder/ChIPseq_Analysis_Snakemak
 	If you have different kind of sequencing read-pairing for different samples you should manually fill this column.  
 - **library_technology**: `regular` or `adaptase`
 	Any library prepared by doing end-repair (overhanging DNA digestion + gap fill followed by dsDNA adaptor ligation) or using tagmentation should be set as `regular`. 
-	`Adaptase` refers to the technique in which a low complexity DNA-tail is added to the start of read 2. For more information see this IDT's xGen™ ssDNA & Low-Input DNA Library Prep Kit (at the time of writing cat # 10009859). Procedurally speaking, the only difference in the pipeline is that, after running fastp module and bedore alignement, 10 bases will be prunned from the start of both read 1 and 2.  
+	`Adaptase` refers to the technique in which a low complexity DNA-tail is added to the start of read 2. For more information see this IDT's xGen™ ssDNA & Low-Input DNA Library Prep Kit (at the time of writing cat # 10009859). Procedurally speaking, the only difference in the pipeline is that, after running fastp module and before alignment, 10 bases are trimmed from the start of read 2, following IDT's "Tail trimming for better data" technical note. Read 1 is not trimmed, because it starts at the genomic 5' end of the fragment. Single-end adaptase libraries have no read 2 and are not trimmed.  
 - **reference_genome**: `mm10` or `hg38`
 	Reference genome build to which align the samples.
 - **peak_ctrl_file_alias**: string (optional)
